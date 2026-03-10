@@ -133,12 +133,14 @@ class VectorDB:
         return tot
 
     def delete_documents_by_ids(self, ids:list[str]):
-        # pre = self.db.get(ids=ids)["ids"]
-        self.db.delete(ids=ids)
-        # post = self.db.get(ids=ids)["ids"]
-        #TODO? compare pre and post
-        if ids: self.db.save_local(folder_path=self.db_dir) #persist
-        return len(ids)
+        docstore_ids = set(self.db.index_to_docstore_id.values())
+        valid_ids = [i for i in ids if i in docstore_ids]
+
+        if valid_ids:
+            self.db.delete(ids=valid_ids)
+            self.db.save_local(folder_path=self.db_dir) #persist
+
+        return len(valid_ids)
         
     def insert_text(self, text):
         id = str(uuid.uuid4())
