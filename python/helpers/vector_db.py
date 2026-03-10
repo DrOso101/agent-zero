@@ -1,6 +1,5 @@
 from langchain.storage import InMemoryByteStore, LocalFileStore
 from langchain.embeddings import CacheBackedEmbeddings
-# from langchain_chroma import Chroma
 from langchain_community.vectorstores import FAISS
 import faiss
 from langchain_community.docstore.in_memory import InMemoryDocstore
@@ -37,13 +36,7 @@ class VectorDB:
             embeddings_model, 
             self.store, 
             namespace=getattr(embeddings_model, 'model', getattr(embeddings_model, 'model_name', "default")) )
-
-        # self.db = Chroma(
-        #     embedding_function=self.embedder,
-        #     persist_directory=db_dir)
-
         
-        # if db folder exists and is not empty:
         if os.path.exists(self.db_dir) and files.exists(self.db_dir,"index.faiss"):
             self.db = FAISS.load_local(
                 folder_path=self.db_dir,
@@ -113,15 +106,11 @@ class VectorDB:
             docs = self.search_similarity_threshold(query, results=k, threshold=threshold)
 
             # Extract document IDs and filter based on score
-            # document_ids = [result[0].metadata["id"] for result in docs if result[1] < score_limit]
             document_ids = [result.metadata["id"] for result in docs]
             
 
             # Delete documents with IDs over the threshold score
             if document_ids:
-                # fnd = self.db.get(where={"id": {"$in": document_ids}})
-                # if fnd["ids"]: self.db.delete(ids=fnd["ids"])
-                # tot += len(fnd["ids"])
                 self.db.delete(ids=document_ids)
                 tot += len(document_ids)
                                     
@@ -133,10 +122,7 @@ class VectorDB:
         return tot
 
     def delete_documents_by_ids(self, ids:list[str]):
-        # pre = self.db.get(ids=ids)["ids"]
         self.db.delete(ids=ids)
-        # post = self.db.get(ids=ids)["ids"]
-        #TODO? compare pre and post
         if ids: self.db.save_local(folder_path=self.db_dir) #persist
         return len(ids)
         
